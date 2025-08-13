@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Fake Address API Generator</title>
+    <meta name="description" content="Generate realistic fake addresses for various countries through a simple API.">
+    <meta name="keywords" content="fake address, api, generator, testing, development, smartfaker">
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Google Fonts: Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    
+    <!-- highlight.js for JSON syntax highlighting -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/atom-one-dark.min.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #111827; /* bg-gray-900 */
+        }
+        /* Custom scrollbar for better aesthetics */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #1f2937; /* bg-gray-800 */
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #4b5563; /* bg-gray-600 */
+            border-radius: 10px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #6b7280; /* bg-gray-500 */
+        }
+        .glass-effect {
+            background: rgba(31, 41, 55, 0.5); /* bg-gray-800 with opacity */
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+    </style>
+</head>
+<body class="text-gray-200">
+
+    <div class="min-h-screen w-full flex flex-col items-center justify-center p-4">
+        <div class="w-full max-w-4xl mx-auto">
+            
+            <!-- Header -->
+            <header class="text-center mb-8">
+                <h1 class="text-4xl md:text-5xl font-bold text-white mb-2">Fake Address API</h1>
+                <p class="text-lg text-gray-400">Generate realistic test addresses on the fly.</p>
+            </header>
+
+            <!-- Main Content -->
+            <main class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                
+                <!-- Control Panel -->
+                <div class="glass-effect p-6 rounded-2xl shadow-lg">
+                    <h2 class="text-2xl font-semibold text-white mb-6 border-b border-gray-700 pb-3">Generator Controls</h2>
+                    <form id="api-form" class="space-y-6">
+                        <div>
+                            <label for="country-code" class="block text-sm font-medium text-gray-300 mb-2">Country</label>
+                            <select id="country-code" name="country-code" required class="w-full bg-gray-900 border border-gray-600 text-white rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 p-3 transition duration-200">
+                                <option value="" disabled selected>Loading countries...</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label for="amount" class="block text-sm font-medium text-gray-300 mb-2">Amount</label>
+                            <input type="number" id="amount" name="amount" value="1" min="1" max="100" class="w-full bg-gray-900 border border-gray-600 text-white rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 p-3 transition duration-200">
+                        </div>
+                        <div>
+                            <button type="submit" id="generate-btn" class="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-3 px-4 rounded-lg transition duration-300 ease-in-out transform hover:scale-105 flex items-center justify-center">
+                                <svg id="btn-icon" xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 mr-2" viewBox="0 0 20 20" fill="currentColor">
+                                  <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-8.707l-3-3a1 1 0 00-1.414 1.414L10.586 9H7a1 1 0 100 2h3.586l-1.293 1.293a1 1 0 101.414 1.414l3-3a1 1 0 000-1.414z" clip-rule="evenodd" />
+                                </svg>
+                                <span id="btn-text">Generate</span>
+                                <div id="btn-loader" class="hidden animate-spin rounded-full h-5 w-5 border-b-2 border-white"></div>
+                            </button>
+                        </div>
+                    </form>
+                </div>
+
+                <!-- API Response -->
+                <div class="glass-effect p-6 rounded-2xl shadow-lg flex flex-col">
+                    <div class="flex justify-between items-center mb-4 border-b border-gray-700 pb-3">
+                        <h2 class="text-2xl font-semibold text-white">API Response</h2>
+                        <button id="copy-btn" class="bg-gray-700 hover:bg-gray-600 text-gray-300 font-semibold py-2 px-4 rounded-lg text-sm transition duration-200 opacity-50 cursor-not-allowed" disabled>Copy</button>
+                    </div>
+                    <div id="response-container" class="bg-gray-900 rounded-lg flex-grow overflow-auto p-4">
+                        <pre><code id="json-output" class="language-json hljs">{
+    "message": "Your generated address will appear here..."
+}</code></pre>
+                    </div>
+                    <div id="api-url-display" class="mt-4 text-xs text-gray-500 break-all">
+                        API Endpoint: N/A
+                    </div>
+                </div>
+            </main>
+
+            <!-- Footer -->
+            <footer class="text-center mt-8 text-gray-500 text-sm">
+                <p>Powered by <a href="https://github.com/iSmartCoder/SmartFaker" target="_blank" class="text-indigo-400 hover:underline">SmartFaker</a>. UI by Gemini.</p>
+            </footer>
+        </div>
+    </div>
+    
+    <!-- Message Toast -->
+    <div id="toast" class="fixed bottom-5 right-5 bg-green-500 text-white py-2 px-4 rounded-lg shadow-lg opacity-0 translate-y-10 transition-all duration-300">
+        Copied to clipboard!
+    </div>
+
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const countrySelect = document.getElementById('country-code');
+            const apiForm = document.getElementById('api-form');
+            const jsonOutput = document.getElementById('json-output');
+            const apiUrlDisplay = document.getElementById('api-url-display');
+            const copyBtn = document.getElementById('copy-btn');
+            const toast = document.getElementById('toast');
+            
+            const generateBtn = document.getElementById('generate-btn');
+            const btnText = document.getElementById('btn-text');
+            const btnIcon = document.getElementById('btn-icon');
+            const btnLoader = document.getElementById('btn-loader');
+
+            const API_BASE_URL = '/api'; // This will work on Vercel
+
+            // --- State Management ---
+            let lastResponse = null;
+
+            // --- UI Functions ---
+            const showToast = (message) => {
+                toast.textContent = message;
+                toast.classList.remove('opacity-0', 'translate-y-10');
+                setTimeout(() => {
+                    toast.classList.add('opacity-0', 'translate-y-10');
+                }, 2000);
+            };
+            
+            const setLoadingState = (isLoading) => {
+                if (isLoading) {
+                    btnText.classList.add('hidden');
+                    btnIcon.classList.add('hidden');
+                    btnLoader.classList.remove('hidden');
+                    generateBtn.disabled = true;
+                    generateBtn.classList.add('cursor-not-allowed', 'opacity-75');
+                } else {
+                    btnText.classList.remove('hidden');
+                    btnIcon.classList.remove('hidden');
+                    btnLoader.classList.add('hidden');
+                    generateBtn.disabled = false;
+                    generateBtn.classList.remove('cursor-not-allowed', 'opacity-75');
+                }
+            };
+
+            const updateResponseView = (data, url) => {
+                lastResponse = JSON.stringify(data, null, 2);
+                jsonOutput.textContent = lastResponse;
+                hljs.highlightElement(jsonOutput);
+                apiUrlDisplay.textContent = `API Endpoint: ${url}`;
+                copyBtn.disabled = false;
+                copyBtn.classList.remove('opacity-50', 'cursor-not-allowed');
+            };
+
+            // --- API Calls ---
+            const fetchCountries = async () => {
+                try {
+                    // In a real scenario, this would fetch from your /api/countries endpoint
+                    // For this demo, we'll use a mocked list based on the library's capabilities.
+                    // This should be replaced with a real fetch call once deployed.
+                    const mockCountries = [
+                        {"country_name": "Afghanistan", "country_code": "AF"}, {"country_name": "Argentina", "country_code": "AR"},
+                        {"country_name": "Australia", "country_code": "AU"}, {"country_name": "Austria", "country_code": "AT"},
+                        {"country_name": "Bangladesh", "country_code": "BD"}, {"country_name": "Belgium", "country_code": "BE"},
+                        {"country_name": "Brazil", "country_code": "BR"}, {"country_name": "Canada", "country_code": "CA"},
+                        {"country_name": "China", "country_code": "CN"}, {"country_name": "Denmark", "country_code": "DK"},
+                        {"country_name": "Egypt", "country_code": "EG"}, {"country_name": "Finland", "country_code": "FI"},
+                        {"country_name": "France", "country_code": "FR"}, {"country_name": "Germany", "country_code": "DE"},
+                        {"country_name": "Greece", "country_code": "GR"}, {"country_name": "India", "country_code": "IN"},
+                        {"country_name": "Indonesia", "country_code": "ID"}, {"country_name": "Iran", "country_code": "IR"},
+                        {"country_name": "Ireland", "country_code": "IE"}, {"country_name": "Italy", "country_code": "IT"},
+                        {"country_name": "Japan", "country_code": "JP"}, {"country_name": "Kenya", "country_code": "KE"},
+                        {"country_name": "Malaysia", "country_code": "MY"}, {"country_name": "Mexico", "country_code": "MX"},
+                        {"country_name": "Netherlands", "country_code": "NL"}, {"country_name": "New Zealand", "country_code": "NZ"},
+                        {"country_name": "Nigeria", "country_code": "NG"}, {"country_name": "Norway", "country_code": "NO"},
+                        {"country_name": "Pakistan", "country_code": "PK"}, {"country_name": "Philippines", "country_code": "PH"},
+                        {"country_name": "Poland", "country_code": "PL"}, {"country_name": "Portugal", "country_code": "PT"},
+                        {"country_name": "Russia", "country_code": "RU"}, {"country_name": "Saudi Arabia", "country_code": "SA"},
+                        {"country_name": "South Africa", "country_code": "ZA"}, {"country_name": "South Korea", "country_code": "KR"},
+                        {"country_name": "Spain", "country_code": "ES"}, {"country_name": "Sweden", "country_code": "SE"},
+                        {"country_name": "Switzerland", "country_code": "CH"}, {"country_name": "Thailand", "country_code": "TH"},
+                        {"country_name": "Turkey", "country_code": "TR"}, {"country_name": "United Arab Emirates", "country_code": "AE"},
+                        {"country_name": "United Kingdom", "country_code": "GB"}, {"country_name": "United States", "country_code": "US"},
+                        {"country_name": "Vietnam", "country_code": "VN"}
+                    ];
+                    
+                    countrySelect.innerHTML = '<option value="" disabled>Select a country</option>';
+                    mockCountries.forEach(country => {
+                        const option = document.createElement('option');
+                        option.value = country.country_code;
+                        option.textContent = `${country.country_name} (${country.country_code})`;
+                        countrySelect.appendChild(option);
+                    });
+                    countrySelect.value = 'US'; // Default to US
+
+                } catch (error) {
+                    countrySelect.innerHTML = '<option value="" disabled>Could not load countries</option>';
+                    console.error('Error fetching countries:', error);
+                }
+            };
+            
+            const generateAddress = async (e) => {
+                e.preventDefault();
+                setLoadingState(true);
+
+                const formData = new FormData(apiForm);
+                const countryCode = formData.get('country-code');
+                const amount = formData.get('amount');
+                
+                if (!countryCode) {
+                    updateResponseView({ error: 'Please select a country.' }, 'N/A');
+                    setLoadingState(false);
+                    return;
+                }
+
+                const url = `${API_BASE_URL}/address?country_code=${countryCode}&amount=${amount}`;
+
+                try {
+                    const response = await fetch(url);
+                    const data = await response.json();
+                    
+                    if (!response.ok) {
+                        throw new Error(data.detail || 'An unknown error occurred');
+                    }
+                    
+                    updateResponseView(data, url);
+
+                } catch (error) {
+                    console.error('API Error:', error);
+                    updateResponseView({ error: error.message }, url);
+                } finally {
+                    setLoadingState(false);
+                }
+            };
+
+            // --- Event Listeners ---
+            apiForm.addEventListener('submit', generateAddress);
+
+            copyBtn.addEventListener('click', () => {
+                if (lastResponse && !copyBtn.disabled) {
+                    // Using a temporary textarea to copy to clipboard
+                    const textArea = document.createElement('textarea');
+                    textArea.value = lastResponse;
+                    document.body.appendChild(textArea);
+                    textArea.select();
+                    try {
+                        document.execCommand('copy');
+                        showToast('Copied to clipboard!');
+                    } catch (err) {
+                        showToast('Failed to copy!');
+                        console.error('Fallback: Oops, unable to copy', err);
+                    }
+                    document.body.removeChild(textArea);
+                }
+            });
+
+            // --- Initial Load ---
+            fetchCountries();
+        });
+    </script>
+</body>
+</html>
